@@ -1,0 +1,36 @@
+--- a/python/vllm_ascend/device/device_op.py
++++ b/python/vllm_ascend/device/device_op.py
+@@ -212,6 +212,33 @@
+         if kwargs.get("block_table") is None:
+             key = key.contiguous()
+             value = value.contiguous()
++
++        # Single-sequence BF16 prefill on 910B. Expose alternating K/V pages
++        # without materializing a contiguous copy of the entire KV pool.
++        pages = kwargs.get("block_table")
++        q_lens = kwargs.get("actual_seq_lengths")
++        kv_lens = kwargs.get("actual_seq_lengths_kv")
++        if (kwargs.get("input_layout") == "TND" and kwargs.get("sparse_mode") == 3
++                and head_size == 256 and num_heads == 16 and num_key_value_heads == 4
++                and pages is not None and pages.ndim == 2 and pages.size(0) == 1
++                and query.ndim == 3 and query.size(0) > 1 and query.dtype == torch.bfloat16
++                and q_lens is not None and len(q_lens) == 1 and q_lens[0] == query.size(0)
++                and kv_lens is not None and len(kv_lens) == 1 and kv_lens[0] >= 8192
++                and key.ndim == 3 and key.shape == value.shape and key.stride() == value.stride()
++                and key.shape[1:] == (128, 1024) and kwargs.get("block_size") == 128
++                and key.stride() == (2 * 128 * 1024, 1024, 1)):
++            # Row j of either original tensor starts at row 2*j of its own
++            # view. Keep each view's storage offset and last readable address.
++            shape = (2 * key.size(0) - 1, 128, 1024)
++            strides = (128 * 1024, 1024, 1)
++            used = (kv_lens[0] + 127) // 128
++            params = dict(kwargs, input_layout="BNSD", block_table=pages[:, :used] * 2)
++            out, lse = torch_npu.npu_fused_infer_attention_score(
++                query=query.transpose(0, 1).unsqueeze(0).contiguous(),
++                key=key.as_strided(shape, strides), value=value.as_strided(shape, strides),
++                num_key_value_heads=num_key_value_heads, num_heads=num_heads,
++                scale=scale, **params)
++            return out[0].transpose(0, 1).contiguous(), lse
+
+         return torch_npu.npu_fused_infer_attention_score(
+             query=query,

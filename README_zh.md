@@ -288,6 +288,10 @@ EOF
 
 ---
 
+## 补充实验
+
+[Qwen3.5-4B 在单张昇腾 910B3 上的百万上下文实验](./examples/qwen35_4b_1m_ascend/) 对比了两组 BF16 预填充配置。单次请求输入 1,000,000 个 token，生成 128 个 token。示例包含复现脚本、可选的 vLLM-Ascend 补丁和逐次测量结果。
+
 ## 论文基准吞吐复现与场景优化引擎部署
 
 如果不需要运行多 Agent 搜索循环、希望在**无需大模型 API Key** 的条件下直接复现技术报告中的场景吞吐加速比，或一键部署已验收的优化引擎补丁，可使用 [`engines/run_3way_ablation.py`](./engines/run_3way_ablation.py) 与 [`engines/verify_lossless.py`](./engines/verify_lossless.py)。
