@@ -289,6 +289,10 @@ Starting from initial `0.50 QPS` single-instance bring-up on `16× Ascend 950DT`
 
 ---
 
+## Additional experiment
+
+[Qwen3.5-4B on one Ascend 910B3](./examples/qwen35_4b_1m_ascend/) compares two BF16 prefill configurations for a single 1,000,000-token prompt and 128 generated tokens. The example includes a replay script, an optional vLLM-Ascend patch and per-request measurements.
+
 ## Reproducing Paper Benchmarks & Deploying Scenario Engines
 
 To reproduce the published throughput speedups or deploy any of the 8 pre-optimized scenario patches directly **without needing an LLM API key**, use [`engines/run_3way_ablation.py`](./engines/run_3way_ablation.py) and [`engines/verify_lossless.py`](./engines/verify_lossless.py).

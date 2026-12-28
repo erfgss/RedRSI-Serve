@@ -1,0 +1,112 @@
+{
+  "source": "runs/latest/shared_board.json#gpu_lock.scheduler",
+  "model": "Qwen3.5-4B",
+  "accelerator": "Ascend 910B3",
+  "prompt_tokens": 1000000,
+  "completion_tokens": 128,
+  "prompt_sha256": "889928d268f4f632d55876d26a5b1339873661a1aae764fa6dfa8d9341a43ea5",
+  "common_args": {
+    "max_model_len": 1010000,
+    "hf_overrides": {
+      "text_config": {
+        "rope_parameters": {
+          "mrope_interleaved": true,
+          "mrope_section": [
+            11,
+            11,
+            10
+          ],
+          "rope_type": "yarn",
+          "rope_theta": 10000000,
+          "partial_rotary_factor": 0.25,
+          "factor": 4.0,
+          "original_max_position_embeddings": 262144
+        }
+      }
+    },
+    "max_num_seqs": 1,
+    "no_enable_prefix_caching": true,
+    "enable_chunked_prefill": true,
+    "language_model_only": true,
+    "enforce_eager": true,
+    "tensor_parallel_size": 1
+  },
+  "env": {
+    "VLLM_ALLOW_LONG_MAX_MODEL_LEN": "1",
+    "HF_HUB_OFFLINE": "1",
+    "VLLM_ENGINE_ITERATION_TIMEOUT_S": "1800"
+  },
+  "control": {
+    "max_num_batched_tokens": 4096,
+    "gpu_memory_utilization": 0.9,
+    "samples": [
+      {
+        "elapsed_s": 553.55842,
+        "total_tok_s": 1806.7253,
+        "server_seconds": {
+          "time_to_first_token_seconds": 539.66024,
+          "request_queue_time_seconds": 3e-05,
+          "request_prefill_time_seconds": 539.50637,
+          "request_decode_time_seconds": 13.42558
+        },
+        "output_hash": "7912e76f62f1322a67663391929376cb624e64bb8950a4c6bd05fd1749fad8bc"
+      }
+    ]
+  },
+  "stride7680": {
+    "max_num_batched_tokens": 7680,
+    "gpu_memory_utilization": 0.76,
+    "byte_exact": true,
+    "full_output_match": true,
+    "samples": [
+      {
+        "elapsed_s": 491.1624,
+        "total_tok_s": 2036.2471,
+        "server_seconds": {
+          "time_to_first_token_seconds": 477.24624,
+          "request_queue_time_seconds": 3e-05,
+          "request_prefill_time_seconds": 477.10462,
+          "request_decode_time_seconds": 13.43124
+        },
+        "output_hash": "7912e76f62f1322a67663391929376cb624e64bb8950a4c6bd05fd1749fad8bc"
+      },
+      {
+        "elapsed_s": 484.27037,
+        "total_tok_s": 2065.2265,
+        "server_seconds": {
+          "time_to_first_token_seconds": 470.36366,
+          "request_queue_time_seconds": 3e-05,
+          "request_prefill_time_seconds": 470.18967,
+          "request_decode_time_seconds": 13.42882
+        },
+        "output_hash": "7912e76f62f1322a67663391929376cb624e64bb8950a4c6bd05fd1749fad8bc"
+      },
+      {
+        "elapsed_s": 483.80943,
+        "total_tok_s": 2067.1941,
+        "server_seconds": {
+          "time_to_first_token_seconds": 469.89827,
+          "request_queue_time_seconds": 3e-05,
+          "request_prefill_time_seconds": 469.72957,
+          "request_decode_time_seconds": 13.43048
+        },
+        "output_hash": "7912e76f62f1322a67663391929376cb624e64bb8950a4c6bd05fd1749fad8bc"
+      }
+    ],
+    "median_s": 484.27037,
+    "same_card_gain_pct": 14.307720292695159
+  },
+  "profiled_control_top_op": {
+    "name": "FusedInferAttentionScore",
+    "calls": 2976,
+    "kernel_time_pct": 88.5,
+    "sum_seconds": 488.790452865
+  },
+  "int8_experiment": {
+    "precision": "FFN W8A8 dynamic, BF16 attention",
+    "median_s": 484.8198,
+    "matching_probes": 1,
+    "total_probes": 6,
+    "production_accepted": false
+  }
+}
